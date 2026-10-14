@@ -1,100 +1,224 @@
+/*********************************************************************
+ *
+ * NAME: main.cpp
+ *
+ * DSCP: Main program setup and loop
+ *
+*********************************************************************/
+
+/*********************************************************************
+ * INCLUDES
+*********************************************************************/
 #include "Arduino.h"
-
-
-
-// This example renders a png file that is stored in a FLASH array
-// using the PNGdec library (available via library manager).
-
-// Note: The PNGDEC required lots of RAM to work (~40kbytes) so
-// this sketch is will not run on smaller memory processors (e.g.
-// ESP8266, STM32F103 etc.)
-
-// Image files can be converted to arrays using the tool here:
-// https://notisrac.github.io/FileToCArray/
-// To use this tool:
-//   1. Drag and drop file on "Browse..." button
-//   2. Tick box "Treat as binary"
-//   3. Click "Convert"
-//   4. Click "Save as file" and move the header file to sketch folder
-//   5. Open the sketch in IDE
-//   6. Include the header file containing the array (GLA.h in this example)
-
-// Include the PNG decoder library
 #include <PNGdec.h>
-#include "GLA.h" // Image is stored here in an 8-bit array
-
-PNG png; // PNG decoder instance
-
-#define SCREEN_WIDTH 240 // Adjust for your images
-#define SCREEN_HEIGHT 240
-#define BOTTOM_BOX_HEIGHT 60
-#define LINE_1_X_PAD ( 40 ) // Top row of text at the bottom of the screen pad from the edge in x direction
-
-#define X_ORIGIN 0
-
-int16_t xpos = 0;
-int16_t ypos = 0;
-
-// Include the TFT library https://github.com/Bodmer/TFT_eSPI
+#include "img.h"
 #include "SPI.h"
-#include <TFT_eSPI.h>              // Hardware-specific library
-TFT_eSPI tft = TFT_eSPI();         // Invoke custom library
+#include <TFT_eSPI.h>
+#include "screen.h"
+#include "serial.h"
 
+/*********************************************************************
+ * CONSTANTSS
+*********************************************************************/
+
+
+/*********************************************************************
+ * VARIABLES
+*********************************************************************/
+PNG                     png;        /* PNG decoder instance         */
+int16_t                 xpos = 0;   /* x position                   */
+int16_t                 ypos = 0;   /* y position                   */
+TFT_eSPI                tft = TFT_eSPI();
+                                    /* library object               */
+
+/*********************************************************************
+ * PROTOTYPES
+*********************************************************************/
 int pngDraw(PNGDRAW *pDraw);
 
-//====================================================================================
-//                                    Setup
-//====================================================================================
-void setup()
+/*********************************************************************
+ * FUNCTIONS
+*********************************************************************/
+
+
+/*********************************************************************
+ *
+ * NAME: setup
+ *
+ * FUNC: System setup
+ *
+*********************************************************************/
+
+void setup
+    (
+    void
+    )
 {
-  Serial.begin(115200);
-  Serial.println("\n\n Using the PNGdec library");
+serial_init();
 
-  // Initialise the TFT
-  tft.begin();
-  tft.fillScreen(TFT_BLACK);
+// Initialise the TFT
+tft.begin();
+tft.fillScreen(TFT_BLACK);
 
-  Serial.println("\r\nInitialisation done.");
 
-  int16_t rc = png.openFLASH((uint8_t *)GLA, sizeof(GLA), pngDraw);
-  if (rc == PNG_SUCCESS) {
+uint32_t image_flash_addr = XIP_BASE + IMAGE_NONVOL_ADDR_0;
+
+int16_t rc = png.openFLASH( nonvol_get_image_ptr( IMAGE_IDX_0 ), MAX_IMAGE_SIZE, pngDraw );
+if( rc == PNG_SUCCESS )
+    {
     tft.startWrite();
-    rc = png.decode(NULL, 0);
+    rc = png.decode( NULL, 0 );
     tft.endWrite();
     // png.close(); // not needed for memory->memory decode
-  }
+    }
 
-    // Block out bottom of the screen
-    tft.fillRect( X_ORIGIN, ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ), SCREEN_WIDTH, BOTTOM_BOX_HEIGHT, TFT_BLACK );
+// Block out bottom of the screen
+tft.fillRect( X_ORIGIN, ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ), SCREEN_WIDTH, BOTTOM_BOX_HEIGHT, TFT_BLACK );
 
-    // Add text
-    tft.drawString(       "VS Code", ( LINE_1_X_PAD ),                ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
-    tft.drawRightString(  "Git",     ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
-    tft.drawCentreString( "Build",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+// Add text
+tft.drawString(       "VS Code", ( LINE_1_X_PAD ),                ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
+tft.drawRightString(  "Git",     ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
+tft.drawCentreString( "Build",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
 }
 
-//====================================================================================
-//                                    Loop
-//====================================================================================
+
+/*********************************************************************
+ *
+ * NAME: loop
+ *
+ * FUNC: Main program loop
+ *
+*********************************************************************/
+
 void loop()
 {
+uint32_t prev_img_buf_idx;
+char str[ 10 ];
+char pkt_hdr;
+bool pkt_hdr_read = false;
+bool load_done = false;
 
-  delay(3000);
+serial_prdc();
 
+# if 0
+char str_buf[ 100 ];
+uint32_t image_flash_addr = XIP_BASE + IMAGE_NONVOL_ADDR_0;
+
+
+
+
+prev_img_buf_idx = img_buf_idx;
+
+  while (Serial.available() > 0)
+    {
+    bool single_byte = ( Serial.available() == 1 );
+
+    char incomingByte = Serial.read(); // Read the oldest byte
+
+    if( single_byte && ( incomingByte == 0xA0 ) )
+        {
+        load_done = true;
+        tft.drawCentreString( "load done",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+        }
+
+
+    img_buf[ img_buf_idx ] = incomingByte;
+    img_buf_idx++;
+    last_pkt_time = millis();
+    }
+
+if( prev_img_buf_idx != img_buf_idx )
+    {
+    sprintf( str, "%d", img_buf_idx );
+    tft.drawCentreString( str,   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+    }
+
+if( load_done )
+    {
+    //tft.drawCentreString( "Complete",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+
+
+    nonvol_write_image( IMAGE_IDX_0, img_buf, img_buf_idx );
+
+
+
+
+    int16_t rc = png.openFLASH((uint8_t *)nonvol_get_image_ptr( IMAGE_IDX_0 ), MAX_IMAGE_SIZE, pngDraw);
+    if (rc == PNG_SUCCESS) {
+        tft.startWrite();
+        rc = png.decode(NULL, 0);
+        tft.endWrite();
+        // png.close(); // not needed for memory->memory decode
+    }
+
+
+    img_buf_idx = 0;
+    }
+#endif
 }
 
 
-//=========================================v==========================================
-//                                      pngDraw
-//====================================================================================
-// This next function will be called during decoding of the png file to
-// render each image line to the TFT.  If you use a different TFT library
-// you will need to adapt this function to suit.
-// Callback function to draw pixels to the display
-int pngDraw(PNGDRAW *pDraw) {
-  uint16_t lineBuffer[SCREEN_WIDTH];
-  png.getLineAsRGB565(pDraw, lineBuffer, PNG_RGB565_BIG_ENDIAN, 0xffffffff);
-  tft.pushImage(xpos, ypos + pDraw->y, pDraw->iWidth, 1, lineBuffer);
+/*********************************************************************
+ *
+ * NAME: pngDraw
+ *
+ * FUNC: Render image on the TFT
+ *
+*********************************************************************/
+int pngDraw
+    (
+    PNGDRAW             *pDraw
+    )
+{
+uint16_t lineBuffer[ SCREEN_WIDTH ];
+png.getLineAsRGB565( pDraw, lineBuffer, PNG_RGB565_BIG_ENDIAN, 0xffffffff );
+tft.pushImage( xpos, ypos + pDraw->y, pDraw->iWidth, 1, lineBuffer );
 
-  return( 1 );
+return( 1 );
 }
+
+
+/*********************************************************************
+ *
+ * NAME: screen_show_msg
+ *
+ * FUNC: Show a message on the screen
+ *
+*********************************************************************/
+
+void screen_show_msg
+    (
+    char              * msg
+    )
+{
+uint16_t current_color = tft.textcolor;
+tft.setTextColor( TFT_RED, TFT_BLACK );
+tft.drawCentreString( msg, ( SCREEN_WIDTH / 2 ), ( SCREEN_WIDTH / 2 ), 2 );
+tft.setTextColor( current_color );
+
+}   /* screen_show_msg() */
+
+
+/*********************************************************************
+ *
+ * NAME: screen_show_image
+ *
+ * FUNC: Show an image on the screen
+ *
+*********************************************************************/
+
+void screen_show_image
+    (
+    uint8_t           * ptr         /* pointer to image to show     */
+    )
+{
+int16_t rc = png.openFLASH( ptr, MAX_IMAGE_SIZE, pngDraw );
+if ( rc == PNG_SUCCESS )
+    {
+    tft.startWrite();
+    rc = png.decode( NULL, 0 );
+    tft.endWrite();
+    // png.close(); // not needed for memory->memory decode
+    }
+
+}   /* screen_show_image() */

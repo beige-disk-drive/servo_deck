@@ -1,0 +1,8 @@
+{
+  "button_strings":
+    {
+      "standard_servo": ["VS Code", "Build", "Git"],
+      "gac_nxg": ["NXP", "Git", "TI"]
+        }
+
+}
