@@ -12,10 +12,19 @@
 #include "Arduino.h"
 #include "img.h"
 #include "screen.h"
+#include "serial.h"
 
 /*********************************************************************
  * CONSTANTSS
 *********************************************************************/
+#define MSG_HDR_ID_SIZE ( sizeof( serial_msg_id_t32 ) )
+                                    /* size of message ID           */
+#define MSG_HDR_SIZE_SIZE \
+                        ( sizeof( uint32_t ) )
+                                    /* sizeof message size          */
+#define MSG_HDR_ID_IDX  ( 0 )       /* index in header for ID       */
+#define MSG_HDR_SZ_IDX  ( MSG_HDR_ID_SIZE )
+                                    /* index in header for size     */
 
 /*********************************************************************
  * VARIABLES
@@ -25,10 +34,22 @@ uint8_t                 img_buf[ SCREEN_WIDTH * SCREEN_HEIGHT * sizeof( uint16_t
 uint32_t                img_buf_idx;/* index into image buffer      */
 uint32_t                last_pkt_time;
                                     /* time last packet was rxed    */
+uint8_t                 hdr_buf[ MSG_HDR_ID_SIZE + MSG_HDR_SIZE_SIZE ];
+                                    /* buffer for serial header data*/
+uint8_t                 hdr_idx;    /* index in header buffer       */
+serial_msg_id_t32       hdr_id;     /* header ID value              */
+uint32_t                hdr_size;   /* header size value            */
 
 /*********************************************************************
  * FUNCTIONS
 *********************************************************************/
+
+static void img_rx_post_proc
+    (
+    images_index_t8     idx,        /* image index                  */
+    uint8_t           * ptr,        /* pointer to image             */
+    uint32_t            size        /* image size                   */
+    );
 
 /*********************************************************************
  *
@@ -52,7 +73,9 @@ Serial.begin( 115200 );
 Setup variables
 --------------------------------------------------------------------*/
 memset( img_buf, 0x00, sizeof( img_buf ) );
+memset( hdr_buf, 0x00, sizeof( hdr_buf ) );
 img_buf_idx = 0;
+hdr_idx = 0;
 last_pkt_time = millis();
 
 }   /* serial_init() */
@@ -75,7 +98,7 @@ Local Variables
 --------------------------------------------------------------------*/
 uint32_t                prev_img_buf_idx;
                                     /* image buffer from last cycle */
-char                    str[ 10 ];  /* message string               */
+char                    str[ 50 ];  /* message string               */
 bool                    load_done;  /* load complete status         */
 
 /*--------------------------------------------------------------------
@@ -94,53 +117,99 @@ Check for incoming data
 while( Serial.available() > 0 )
     {
     /*----------------------------------------------------------------
-    Check to see if this is a single byte packet
-    ----------------------------------------------------------------*/
-    bool single_byte = ( Serial.available() == 1 );
-
-    /*----------------------------------------------------------------
     Read a byte
     ----------------------------------------------------------------*/
     char incomingByte = Serial.read();
 
     /*----------------------------------------------------------------
-    Check to see if this is an end data message
+    Process header bytes
     ----------------------------------------------------------------*/
-    if( single_byte && ( incomingByte == 0xA0 ) )
+    if( hdr_idx < sizeof( hdr_buf ) )
         {
-        load_done = true;
-        screen_show_msg( "load done" );
-        }
+        hdr_buf[ hdr_idx ] = incomingByte;
+        hdr_idx++;
 
+        /*------------------------------------------------------------
+        If the last byte of the header was processed pull out the ID
+        and size
+        ------------------------------------------------------------*/
+        if( hdr_idx == sizeof( hdr_buf ) )
+            {
+            hdr_id = *(uint32_t *)&hdr_buf[ MSG_HDR_ID_IDX ];
+            hdr_size = *(uint32_t *)&hdr_buf[ MSG_HDR_SZ_IDX ];
+            }
+        }
     /*----------------------------------------------------------------
-    Store data into image buffer
+    Process message body
     ----------------------------------------------------------------*/
-    img_buf[ img_buf_idx ] = incomingByte;
-    img_buf_idx++;
-    last_pkt_time = millis();
+    else
+        {
+        /*------------------------------------------------------------
+        Process incoming data based on ID
+        ------------------------------------------------------------*/
+        switch( hdr_id )
+            {
+            /*--------------------------------------------------------
+            For image messages store into image buffer
+            --------------------------------------------------------*/
+            case SERIAL_MSG_ID_IMAGE_0:
+            case SERIAL_MSG_ID_IMAGE_1:
+            case SERIAL_MSG_ID_IMAGE_2:
+            case SERIAL_MSG_ID_IMAGE_3:
+                /*----------------------------------------------------
+                Buffer incoming data
+                ----------------------------------------------------*/
+                img_buf[ img_buf_idx ] = incomingByte;
+                img_buf_idx++;
+
+                /*----------------------------------------------------
+                If the size is reached process image and reset the
+                serial processing
+                ----------------------------------------------------*/
+                if( img_buf_idx == hdr_size )
+                    {
+                    load_done = true;
+                    screen_show_msg( "load done" );
+                    img_rx_post_proc( ( hdr_id - SERIAL_MSG_ID_IMAGE_0 ), img_buf, img_buf_idx );
+                    img_buf_idx = 0;
+                    hdr_idx = 0;
+                    }
+                break;
+            }
+        }
     }
 
 /*--------------------------------------------------------------------
 Show debugging messages
 --------------------------------------------------------------------*/
+#if 0
 if( prev_img_buf_idx != img_buf_idx && !load_done )
     {
     sprintf( str, "%d", img_buf_idx );
     screen_show_msg( str );
     }
-
-/*--------------------------------------------------------------------
-Process end of image transmission
-Either store the image or show it depending on config
---------------------------------------------------------------------*/
-if( load_done )
-    {
-    #if WRITE_ENABLED
-    nonvol_write_image( IMAGE_IDX_0, img_buf, img_buf_idx );
-    #else
-    screen_show_image( img_buf );
-    #endif
-    img_buf_idx = 0;
-    }
+#endif
 
 }   /* serial_prdc() */
+
+/*********************************************************************
+ *
+ * NAME: img_rx_post_proc
+ *
+ * FUNC: Process image recieves
+ *
+*********************************************************************/
+
+static void img_rx_post_proc
+    (
+    images_index_t8     idx,        /* image index                  */
+    uint8_t           * ptr,        /* pointer to image             */
+    uint32_t            size        /* image size                   */
+    )
+{
+#if WRITE_ENABLED
+nonvol_write_image( idx, ptr, size );
+#else
+screen_show_image( ptr );
+#endif
+}   /* img_rx_post_proc() */

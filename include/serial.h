@@ -18,6 +18,15 @@
 /*********************************************************************
  * TYPES
 *********************************************************************/
+typedef uint32_t serial_msg_id_t32;
+enum
+    {
+    SERIAL_MSG_ID_IMAGE_0,
+    SERIAL_MSG_ID_IMAGE_1,
+    SERIAL_MSG_ID_IMAGE_2,
+    SERIAL_MSG_ID_IMAGE_3,
+    SERIAL_MSG_ID_NUM_MSGS
+    };
 
 /*********************************************************************
  * PROTOTYPES

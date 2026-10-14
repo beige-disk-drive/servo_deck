@@ -34,6 +34,25 @@ with serial.Serial("COM11", "115200", timeout=1) as ser:
     with open(picture, "r") as fp:
         lines = fp.readlines()
         num_lines = len(lines) + 1
+
+        # calculate the number of total bytes
+        for line in lines:  # todo this is a very dumb way to do this, think of a smarter way
+            if "0x" not in line:
+                continue
+            line_bytes = line.split(",")
+            for b in line_bytes:
+                if "\n" not in b:
+                    byte_count += 1
+
+        # send header
+        pkt_hdr = struct.pack("II", 0, byte_count)
+        ser.write(pkt_hdr)
+        # time.sleep(2)
+
+        # reset variables
+        byte_count = 0
+
+        # actually send data
         for line in lines:
             if "0x" not in line:
                 continue
@@ -52,7 +71,6 @@ with serial.Serial("COM11", "115200", timeout=1) as ser:
             line_counter += 1
 
     time.sleep(2)
-    ser.write(struct.pack("B", 0xA0))
     print("Complete Sent")
 
 print(byte_count)
