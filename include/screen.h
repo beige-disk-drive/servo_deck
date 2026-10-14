@@ -31,6 +31,11 @@
  * PROTOTYPES
 *********************************************************************/
 
+void screen_init
+    (
+    void
+    );
+
 void screen_show_msg
     (
     char              * msg
