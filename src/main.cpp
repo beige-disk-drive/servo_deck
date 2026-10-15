@@ -48,26 +48,14 @@ void setup
     void
     )
 {
+/*--------------------------------------------------------------------
+Init Hardware
+--------------------------------------------------------------------*/
 serial_init();
 screen_init();
 dscrt_init();
 
-// Initialise the TFT
-
-
-#if 0
-int16_t rc = png.openFLASH( nonvol_get_image_ptr( IMAGE_IDX_0 ), MAX_IMAGE_SIZE, pngDraw );
-if( rc == PNG_SUCCESS )
-    {
-    tft.startWrite();
-    rc = png.decode( NULL, 0 );
-    tft.endWrite();
-    // png.close(); // not needed for memory->memory decode
-    }
-#endif
-
-
-}
+}   /* setup() */
 
 
 /*********************************************************************
@@ -80,7 +68,24 @@ if( rc == PNG_SUCCESS )
 
 void loop()
 {
+/*--------------------------------------------------------------------
+Hardware Periodic Processing
+--------------------------------------------------------------------*/
 serial_prdc();
 dscrt_updt();
+
+/*----------------------------------------------------------
+Look for any button presses
+----------------------------------------------------------*/
+for( int i = 0; i < DSCRT_NUM_DSCRTS; i++ )
+    {
+    if( dscrt_get_latch_state( i ) )
+        {
+        serial_send_but_press( 0, i );
+        char str[ 10 ];
+        sprintf( str, "%d", i );
+        screen_show_msg( str );
+        }
+    }
 
 }

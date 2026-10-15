@@ -25,6 +25,9 @@
 #define MSG_HDR_ID_IDX  ( 0 )       /* index in header for ID       */
 #define MSG_HDR_SZ_IDX  ( MSG_HDR_ID_SIZE )
                                     /* index in header for size     */
+#define MSG_HDR_DATA_IDX \
+                        ( MSG_HDR_ID_SIZE + MSG_HDR_SIZE_SIZE )
+                                    /* index of data start          */
 
 /*********************************************************************
  * VARIABLES
@@ -34,11 +37,10 @@ uint8_t                 img_buf[ SCREEN_WIDTH * SCREEN_HEIGHT * sizeof( uint16_t
 uint32_t                img_buf_idx;/* index into image buffer      */
 uint32_t                last_pkt_time;
                                     /* time last packet was rxed    */
-uint8_t                 hdr_buf[ MSG_HDR_ID_SIZE + MSG_HDR_SIZE_SIZE ];
+uint8_t                 hdr_buf[ sizeof( serial_msg_hdr_t ) ];
                                     /* buffer for serial header data*/
+serial_msg_hdr_t        pkt_hdr;    /* incoming packet header       */
 uint8_t                 hdr_idx;    /* index in header buffer       */
-serial_msg_id_t32       hdr_id;     /* header ID value              */
-uint32_t                hdr_size;   /* header size value            */
 
 /*********************************************************************
  * FUNCTIONS
@@ -135,8 +137,7 @@ while( Serial.available() > 0 )
         ------------------------------------------------------------*/
         if( hdr_idx == sizeof( hdr_buf ) )
             {
-            hdr_id = *(uint32_t *)&hdr_buf[ MSG_HDR_ID_IDX ];
-            hdr_size = *(uint32_t *)&hdr_buf[ MSG_HDR_SZ_IDX ];
+            memcpy( &pkt_hdr, hdr_buf, sizeof( pkt_hdr ) );
             }
         }
     /*----------------------------------------------------------------
@@ -147,7 +148,7 @@ while( Serial.available() > 0 )
         /*------------------------------------------------------------
         Process incoming data based on ID
         ------------------------------------------------------------*/
-        switch( hdr_id )
+        switch( pkt_hdr.id )
             {
             /*--------------------------------------------------------
             For image messages store into image buffer
@@ -166,11 +167,11 @@ while( Serial.available() > 0 )
                 If the size is reached process image and reset the
                 serial processing
                 ----------------------------------------------------*/
-                if( img_buf_idx == hdr_size )
+                if( img_buf_idx == pkt_hdr.size )
                     {
                     load_done = true;
                     screen_show_msg( "load done" );
-                    img_rx_post_proc( ( hdr_id - SERIAL_MSG_ID_IMAGE_0 ), img_buf, img_buf_idx );
+                    img_rx_post_proc( ( pkt_hdr.id - SERIAL_MSG_ID_IMAGE_0 ), img_buf, img_buf_idx );
                     img_buf_idx = 0;
                     hdr_idx = 0;
                     }
@@ -191,6 +192,47 @@ if( prev_img_buf_idx != img_buf_idx && !load_done )
 #endif
 
 }   /* serial_prdc() */
+
+
+/*********************************************************************
+ *
+ * NAME: serial_send_but_press
+ *
+ * FUNC: Send button press message to the PC
+ *
+*********************************************************************/
+
+void serial_send_but_press
+    (
+    uint8_t             screen_idx, /* screen page number           */
+    uint8_t             button_idx  /* button index                 */
+    )
+{
+/*--------------------------------------------------------------------
+Local Variables
+--------------------------------------------------------------------*/
+serial_btn_press_msg    msg;        /* serial message buffer        */
+
+/*--------------------------------------------------------------------
+Init Variables
+--------------------------------------------------------------------*/
+memset( &msg, 0x00, sizeof( msg ) );
+
+/*--------------------------------------------------------------------
+Pack message
+--------------------------------------------------------------------*/
+msg.hdr.id   = SERIAL_MSG_BTN_PRESS;
+msg.hdr.size = 2;
+msg.screen   = screen_idx;
+msg.button   = button_idx;
+
+/*--------------------------------------------------------------------
+Send message
+--------------------------------------------------------------------*/
+Serial.write( (const char *)&msg, sizeof( msg ) );
+
+}   /* serial_send_but_press() */
+
 
 /*********************************************************************
  *
