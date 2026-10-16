@@ -74,9 +74,9 @@ Hardware Periodic Processing
 serial_prdc();
 dscrt_updt();
 
-/*----------------------------------------------------------
+/*--------------------------------------------------------------------
 Look for any button presses
-----------------------------------------------------------*/
+--------------------------------------------------------------------*/
 for( int i = 0; i < DSCRT_NUM_DSCRTS; i++ )
     {
     if( dscrt_get_latch_state( i ) )
@@ -87,5 +87,4 @@ for( int i = 0; i < DSCRT_NUM_DSCRTS; i++ )
         screen_show_msg( str );
         }
     }
-
 }
