@@ -45,3 +45,8 @@ void screen_show_image
     (
     uint8_t           * ptr         /* pointer to image to show     */
     );
+
+void screen_draw_screen
+    (
+    images_index_t8     img_idx
+    );

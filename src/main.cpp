@@ -24,7 +24,7 @@
 /*********************************************************************
  * VARIABLES
 *********************************************************************/
-
+images_index_t8         actv_img;   /* current image                */
 
 /*********************************************************************
  * PROTOTYPES
@@ -55,6 +55,11 @@ serial_init();
 screen_init();
 dscrt_init();
 
+/*--------------------------------------------------------------------
+Init variables
+--------------------------------------------------------------------*/
+actv_img = IMAGE_IDX_0;
+
 }   /* setup() */
 
 
@@ -76,10 +81,33 @@ dscrt_updt();
 
 /*--------------------------------------------------------------------
 Look for any button presses
+NOTE: long press must be checked first
 --------------------------------------------------------------------*/
 for( int i = 0; i < DSCRT_NUM_DSCRTS; i++ )
     {
-    if( dscrt_get_latch_state( i ) )
+    if( dscrt_get_long_press_state( i ) )                                           // JMW TODO: Clean this up and/or move to another file
+        {
+        if( i == 0 )
+            {
+            if( actv_img == 0 )
+                {
+                actv_img = ( IMAGE_NUM_IMAGES - 1 );
+                }
+            else
+                {
+                actv_img--;
+                }
+            }
+        else if( i == 2 )
+            {
+            actv_img = ( ( actv_img + 1) % IMAGE_NUM_IMAGES );
+            }
+        screen_draw_screen( actv_img );
+        char str[ 10 ];
+        sprintf( str, "PG: %d", actv_img );
+        screen_show_msg( str );
+        }
+    else if( dscrt_get_latch_state( i ) )
         {
         serial_send_but_press( 0, i );
         char str[ 10 ];

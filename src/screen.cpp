@@ -58,21 +58,9 @@ tft.begin();
 tft.fillScreen(TFT_BLACK);
 
 /*--------------------------------------------------------------------
-Show default image
+Show initial screen
 --------------------------------------------------------------------*/
-screen_show_image( nonvol_get_image_ptr( IMAGE_IDX_0 ) );
-
-/*--------------------------------------------------------------------
-Black out the bottom of the screen
---------------------------------------------------------------------*/
-tft.fillRect( X_ORIGIN, ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ), SCREEN_WIDTH, BOTTOM_BOX_HEIGHT, TFT_BLACK );
-
-/*--------------------------------------------------------------------
-Add button texts
---------------------------------------------------------------------*/
-tft.drawString(       "VS Code", ( LINE_1_X_PAD ),                ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
-tft.drawRightString(  "Git",     ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
-tft.drawCentreString( "Build",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+screen_draw_screen( IMAGE_IDX_0 );
 
 }   /* screen_init() */
 
@@ -143,6 +131,46 @@ if ( rc == PNG_SUCCESS )
     }
 
 }   /* screen_show_image() */
+
+
+/*********************************************************************
+ *
+ * NAME: screen_draw_screen
+ *
+ * FUNC: Show main screen with image and footer
+ *
+*********************************************************************/
+void screen_draw_screen
+    (
+    images_index_t8     img_idx
+    )
+{
+/*--------------------------------------------------------------------
+Error check input
+--------------------------------------------------------------------*/
+if( img_idx >= IMAGE_NUM_IMAGES )
+    {
+    return;
+    }
+
+/*--------------------------------------------------------------------
+Show default image
+--------------------------------------------------------------------*/
+screen_show_image( nonvol_get_image_ptr( img_idx ) );
+
+/*--------------------------------------------------------------------
+Black out the bottom of the screen
+--------------------------------------------------------------------*/
+tft.fillRect( X_ORIGIN, ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ), SCREEN_WIDTH, BOTTOM_BOX_HEIGHT, TFT_BLACK );
+
+/*--------------------------------------------------------------------
+Add button texts
+--------------------------------------------------------------------*/
+tft.drawString(       "VS Code", ( LINE_1_X_PAD ),                ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
+tft.drawRightString(  "Git",     ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
+tft.drawCentreString( "Build",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+
+}   /* screen_draw_screen() */
 
 
 /*********************************************************************

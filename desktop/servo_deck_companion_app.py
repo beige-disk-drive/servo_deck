@@ -40,7 +40,10 @@ def main():
     else:
         exit()
 
-    with serial.Serial("COM11", "115200", timeout=1) as ser:
+    # set the image index to the input  number but a better solution will be needed at some point
+    image_idx = int(sys.argv[1])
+
+    with serial.Serial("COM5", "115200", timeout=1) as ser:
         print("Serial Port Opened...")
 
         tx_buffer_count = 0
@@ -59,7 +62,7 @@ def main():
                         byte_count += 1
 
             # send header
-            pkt_hdr = struct.pack("II", 0, byte_count)
+            pkt_hdr = struct.pack("II", image_idx, byte_count)
             ser.write(pkt_hdr)
             # time.sleep(2)
 

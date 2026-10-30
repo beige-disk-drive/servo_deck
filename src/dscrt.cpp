@@ -19,6 +19,9 @@
 #define HIGH    ( 1 )
 #define LOW     ( 0 )
 
+#define DBNC_TIME       ( 50 )
+#define LONG_PRESS_TIME ( 500 )
+
 static const uint8_t    dscrt_pins[] = { SW_LEFT,
                                          SW_CENTER,
                                          SW_RIGHT,
@@ -70,12 +73,48 @@ if( dscrt_idx > DSCRT_NUM_DSCRTS )
 /*----------------------------------------------------------
 Store off the latch value, clear it, and return it
 ----------------------------------------------------------*/
-ret_val = dscrt_cb[ dscrt_idx ].rise_edge;
-dscrt_cb[ dscrt_idx ].rise_edge = false;
+ret_val = dscrt_cb[ dscrt_idx ].fall_edge;
+dscrt_cb[ dscrt_idx ].fall_edge = false;
 
 return( ret_val );
 
 }   /* dscrt_get_latch_state() */
+
+/*********************************************************************
+ *
+ * NAME: dscrt_get_long_press_state
+ *
+ * FUNC: Return the latched state
+ *
+*********************************************************************/
+
+bool dscrt_get_long_press_state
+    (
+    discrete_idx_t8     dscrt_idx   /* index of discrete to check   */
+    )
+{
+/*----------------------------------------------------------
+Local variables
+----------------------------------------------------------*/
+bool                    ret_val;    /* return value                 */
+
+/*----------------------------------------------------------
+error check input
+----------------------------------------------------------*/
+if( dscrt_idx > DSCRT_NUM_DSCRTS )
+    {
+    return( false );
+    }
+
+/*----------------------------------------------------------
+Store off the latch value, clear it, and return it
+----------------------------------------------------------*/
+ret_val = dscrt_cb[ dscrt_idx ].long_press;
+dscrt_cb[ dscrt_idx ].long_press = false;
+
+return( ret_val );
+
+}   /* dscrt_get_long_press_state() */
 
 /*********************************************************************
  *
@@ -145,22 +184,43 @@ for( i = 0; i < DSCRT_NUM_DSCRTS; i++ )
     Debounce the discrete
     ------------------------------------------------------*/
     if( ( crnt_dscrt_status != dscrt_cb[ i ].state )
-     && ( ( millis() - dscrt_cb[ i ].chng_time ) > 50 ) )
+     && ( ( millis() - dscrt_cb[ i ].chng_time ) > DBNC_TIME ) )
         {
-        dscrt_cb[ i ].state = crnt_dscrt_status;
-        dscrt_cb[ i ].chng_time = millis();
-
         /*--------------------------------------------------
         Store off the edges of the discrete
         --------------------------------------------------*/
-        if( crnt_dscrt_status )
+        if( millis() - dscrt_cb[ i ].chng_time <= LONG_PRESS_TIME )
             {
-            dscrt_cb[ i ].rise_edge = true;
+            if( crnt_dscrt_status )
+                {
+                dscrt_cb[ i ].rise_edge = true;
+                }
+            else
+                {
+                dscrt_cb[ i ].fall_edge = true;
+                }
             }
-        else
-            {
-            dscrt_cb[ i ].fall_edge = true;
-            }
+
+        /*--------------------------------------------------
+        Reset tracker
+        --------------------------------------------------*/
+        dscrt_cb[ i ].state = crnt_dscrt_status;
+        dscrt_cb[ i ].chng_time = millis();
+        }
+
+    /*------------------------------------------------------
+    look for long press
+    ------------------------------------------------------*/
+    if( ( millis() - dscrt_cb[ i ].chng_time > LONG_PRESS_TIME )
+     && ( crnt_dscrt_status )
+     && ( dscrt_cb[ i ].long_press_processed ) )
+        {
+        dscrt_cb[ i ].long_press_processed = false;
+        dscrt_cb[ i ].long_press = true;
+        }
+    else if( !crnt_dscrt_status )
+        {
+        dscrt_cb[ i ].long_press_processed = true;
         }
     }
 

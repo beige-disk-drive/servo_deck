@@ -170,8 +170,8 @@ while( Serial.available() > 0 )
                 if( img_buf_idx == pkt_hdr.size )
                     {
                     load_done = true;
-                    screen_show_msg( "load done" );
                     img_rx_post_proc( ( pkt_hdr.id - SERIAL_MSG_ID_IMAGE_0 ), img_buf, img_buf_idx );
+                    screen_show_msg( "load done" );
                     img_buf_idx = 0;
                     hdr_idx = 0;
                     }
