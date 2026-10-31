@@ -6,6 +6,9 @@
  *
 *********************************************************************/
 
+#ifndef SERIAL_H
+#define SERIAL_H
+
 /*********************************************************************
  * INCLUDES
 *********************************************************************/
@@ -37,3 +40,5 @@ HW Pin allications
 #define SCREEN_DC       ( 21 )      /* Screen data/command  */
 #define SCREEN_MOSI     ( 19 )      /* Screen MOSI          */
 #define SCREEN_SCLK     ( 18 )      /* Screen Clock         */
+
+#endif /* SERIAL_H */

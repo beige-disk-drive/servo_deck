@@ -11,6 +11,8 @@ import time
 
 SERIAL_MSG_BTN_PRESS = 4
 
+SEND_CONFIG = False
+
 
 def handle_button_press(screen, button):
     """
@@ -33,64 +35,68 @@ def main():
     line_counter = 1
     byte_count = 0
 
-    if sys.argv[1] == "0":
-        picture = "square_cat_240.h"
-    elif sys.argv[1] == "1":
-        picture = "oragen_sq_cat.h"
-    else:
-        exit()
+    if SEND_CONFIG:
 
-    # set the image index to the input  number but a better solution will be needed at some point
-    image_idx = int(sys.argv[1])
+        if sys.argv[1] == "0":
+            picture = "square_cat_240.h"
+        elif sys.argv[1] == "1":
+            picture = "oragen_sq_cat.h"
+        else:
+            exit()
 
-    with serial.Serial("COM5", "115200", timeout=1) as ser:
-        print("Serial Port Opened...")
+        # set the image index to the input  number but a better solution will be needed at some point
+        image_idx = int(sys.argv[1])
 
-        tx_buffer_count = 0
+        with serial.Serial("COM5", "115200", timeout=1) as ser:
+            print("Serial Port Opened...")
 
-        with open(picture, "r") as fp:
-            lines = fp.readlines()
-            num_lines = len(lines) + 1
+            tx_buffer_count = 0
 
-            # calculate the number of total bytes
-            for line in lines:  # todo this is a very dumb way to do this, think of a smarter way
-                if "0x" not in line:
-                    continue
-                line_bytes = line.split(",")
-                for b in line_bytes:
-                    if "\n" not in b:
-                        byte_count += 1
+            with open(picture, "r") as fp:
+                lines = fp.readlines()
+                num_lines = len(lines) + 1
 
-            # send header
-            pkt_hdr = struct.pack("II", image_idx, byte_count)
-            ser.write(pkt_hdr)
-            # time.sleep(2)
+                # calculate the number of total bytes
+                for line in lines:  # todo this is a very dumb way to do this, think of a smarter way
+                    if "0x" not in line:
+                        continue
+                    line_bytes = line.split(",")
+                    for b in line_bytes:
+                        if "\n" not in b:
+                            byte_count += 1
 
-            # reset variables
-            byte_count = 0
+                # send header
+                pkt_hdr = struct.pack("II", image_idx, byte_count)
+                ser.write(pkt_hdr)
+                # time.sleep(2)
 
-            # actually send data
-            for line in lines:
-                if "0x" not in line:
-                    continue
-                line_bytes = line.split(",")
+                # reset variables
+                byte_count = 0
 
-                for b in line_bytes:
-                    if "\n" not in b:
-                        header_file_bytes += struct.pack("B", int(b, 16))
-                        byte_count += 1
-                        tx_buffer_count += 1
+                # actually send data
+                for line in lines:
+                    if "0x" not in line:
+                        continue
+                    line_bytes = line.split(",")
 
-                ser.write(header_file_bytes)
-                header_file_bytes = struct.pack("")
-                tx_buffer_count = 0
-                print(str(line_counter) + "/" + str(num_lines))
-                line_counter += 1
+                    for b in line_bytes:
+                        if "\n" not in b:
+                            header_file_bytes += struct.pack("B", int(b, 16))
+                            byte_count += 1
+                            tx_buffer_count += 1
 
-        time.sleep(2)
-        print("Complete Sent")
+                    ser.write(header_file_bytes)
+                    header_file_bytes = struct.pack("")
+                    tx_buffer_count = 0
+                    print(str(line_counter) + "/" + str(num_lines))
+                    line_counter += 1
+
+            time.sleep(2)
+            print("Complete Sent")
 
         # wait for data
+    with serial.Serial("COM5", "115200", timeout=1) as ser:
+        print("Serial Port Opened...")
         while True:
             if ser.in_waiting > 0:
 

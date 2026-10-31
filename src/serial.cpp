@@ -10,6 +10,7 @@
  * INCLUDES
 *********************************************************************/
 #include "Arduino.h"
+#include "dscrt.h"
 #include "img.h"
 #include "screen.h"
 #include "serial.h"
@@ -204,8 +205,8 @@ if( prev_img_buf_idx != img_buf_idx && !load_done )
 
 void serial_send_but_press
     (
-    uint8_t             screen_idx, /* screen page number           */
-    uint8_t             button_idx  /* button index                 */
+    images_index_t8     screen_idx, /* screen page number           */
+    discrete_idx_t8     button_idx  /* button index                 */
     )
 {
 /*--------------------------------------------------------------------

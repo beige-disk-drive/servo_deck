@@ -23,6 +23,7 @@
 /*********************************************************************
  * VARIABLES
 *********************************************************************/
+images_index_t8         actv_page;  /* page being shown             */
 PNG                     png;        /* PNG decoder instance         */
 int16_t                 xpos = 0;   /* x position                   */
 int16_t                 ypos = 0;   /* y position                   */
@@ -60,7 +61,8 @@ tft.fillScreen(TFT_BLACK);
 /*--------------------------------------------------------------------
 Show initial screen
 --------------------------------------------------------------------*/
-screen_draw_screen( IMAGE_IDX_0 );
+actv_page = IMAGE_IDX_0;
+screen_draw_screen( actv_page );
 
 }   /* screen_init() */
 
@@ -171,6 +173,74 @@ tft.drawRightString(  "Git",     ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEI
 tft.drawCentreString( "Build",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
 
 }   /* screen_draw_screen() */
+
+
+/*********************************************************************
+ *
+ * NAME: screen_chagne_page
+ *
+ * FUNC: Change the active page
+ *
+*********************************************************************/
+void screen_chagne_page
+    (
+    page_change_dir_t8  page_dir    /* page up or down               */
+    )
+{
+/*--------------------------------------------------------------------
+Process page down
+--------------------------------------------------------------------*/
+if( PAGE_DOWN == page_dir )
+    {
+    /*----------------------------------------------------------------
+    Handle if this is the lowest page
+    ----------------------------------------------------------------*/
+    if( actv_page == IMAGE_IDX_0 )
+        {
+        actv_page = ( IMAGE_NUM_IMAGES - 1 );
+        }
+    /*----------------------------------------------------------------
+    Handle if this is not the lowest page
+    ----------------------------------------------------------------*/
+    else
+        {
+        actv_page--;
+        }
+    }
+/*--------------------------------------------------------------------
+Process page up
+--------------------------------------------------------------------*/
+else if( PAGE_UP == page_dir )
+    {
+    /*----------------------------------------------------------------
+    Incrament the page and handle roll over
+    ----------------------------------------------------------------*/
+    actv_page = ( ( actv_page + 1 ) % IMAGE_NUM_IMAGES );
+    }
+
+/*--------------------------------------------------------------------
+Update screen
+--------------------------------------------------------------------*/
+screen_draw_screen( actv_page );
+
+}   /* screen_chagne_page() */
+
+
+/*********************************************************************
+ *
+ * NAME: screen_get_actv_page
+ *
+ * FUNC: Show main screen with image and footer
+ *
+*********************************************************************/
+images_index_t8 screen_get_actv_page
+    (
+    void
+    )
+{
+return( actv_page );
+
+}   /* screen_get_actv_page() */
 
 
 /*********************************************************************

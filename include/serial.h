@@ -10,6 +10,11 @@
  * INCLUDES
 *********************************************************************/
 #include "Arduino.h"
+#include "dscrt.h"
+#include "screen.h"
+
+#ifndef SERIAL_H
+#define SERIAL_H
 
 /*********************************************************************
  * CONSTANTSS
@@ -58,6 +63,8 @@ void serial_prdc
 
 void serial_send_but_press
     (
-    uint8_t             screen_idx, /* screen page number           */
-    uint8_t             button_idx  /* button index                 */
+    images_index_t8     screen_idx, /* screen page number           */
+    discrete_idx_t8     button_idx  /* button index                 */
     );
+
+#endif /* SERIAL_H */

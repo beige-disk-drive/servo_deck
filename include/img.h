@@ -6,6 +6,9 @@
  *
 *********************************************************************/
 
+#ifndef IMG_H
+#define IMG_H
+
 // Image files can be converted to arrays using the tool here:
 // https://notisrac.github.io/FileToCArray/
 // To use this tool:
@@ -76,3 +79,5 @@ void nonvol_write_image
     uint8_t           * ptr,
     uint32_t            size
     );
+
+#endif /* IMG_H */
