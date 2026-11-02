@@ -160,8 +160,6 @@ if( ( img_idx < IMAGE_NUM_IMAGES )
     Enable interrupts
     ----------------------------------------------------------------*/
     restore_interrupts ( ints );
-
-    screen_show_msg( "nonvol written" );
     }
 #endif
 

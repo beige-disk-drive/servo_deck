@@ -7,6 +7,7 @@ import struct
 import serial
 import sys
 import time
+import os
 
 
 SERIAL_MSG_BTN_PRESS = 4
@@ -29,15 +30,22 @@ SEND_CONFIG = False
 MAX_BUTTON_STRING_LEN = 15  # max length of button string supported by the embedded code
 
 
-def handle_button_press(screen, button):
+def handle_button_press(screen, button, config):
     """
-    procecss button press to preform action
+    process button press to preform action
     :param screen: screen the button was on
     :param button: button that was pressed
+    :param config: configuration data
     :return: None
     """
-
     print("Screen:" + str(screen) + " button:" + str(button))
+
+    if button == 0:
+        os.system(config["pages"][screen]["left_cmd"])
+    elif button == 1:
+        os.system(config["pages"][screen]["center_cmd"])
+    elif button == 2:
+        os.system(config["pages"][screen]["right_cmd"])
 
 
 def send_str(ser, msg_id, str_data):
@@ -184,7 +192,7 @@ def main():
                     if hdr_id == SERIAL_MSG_BTN_PRESS:
                         if hdr_size == 2:
                             [screen, button] = struct.unpack_from("BB", raw_data, 8)
-                            handle_button_press(screen, button)
+                            handle_button_press(screen, button, config_data)
 
 
 if __name__ == main():
