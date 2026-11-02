@@ -20,7 +20,7 @@
 #define LOW     ( 0 )
 
 #define DBNC_TIME       ( 50 )
-#define LONG_PRESS_TIME ( 500 )
+#define LONG_PRESS_TIME ( 300 )
 
 static const uint8_t    dscrt_pins[] = { SW_LEFT,
                                          SW_CENTER,
