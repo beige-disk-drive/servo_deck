@@ -13,9 +13,10 @@
  * INCLUDES
 *********************************************************************/
 #include "Arduino.h"
+#include "dscrt.h"
 
 /*********************************************************************
- * CONSTANTSS
+ * CONSTANTS
 *********************************************************************/
 #define SCREEN_WIDTH    ( 240 )     /* screen width                 */
 #define SCREEN_HEIGHT   ( 240 )     /* screen height                */
@@ -36,6 +37,13 @@ enum
     PAGE_UP,
     PAGE_DOWN
     };
+
+typedef struct                      /* button labels for all screens*/
+    {
+    uint32_t            num_screens;/* number of configured screens */
+    char                labels[ IMAGE_NUM_IMAGES ][ DSCRT_IDX_NUM_BUILT_IN_BTNS ][ MAX_BUTTON_STRING_LEN ];
+                                    /* labels for buttons           */
+    } screen_button_labels_type;
 
 /*********************************************************************
  * PROTOTYPES

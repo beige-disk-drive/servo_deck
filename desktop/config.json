@@ -1,8 +1,23 @@
 {
-  "button_strings":
+  "num_pages": 2,
+  "pages": [
     {
-      "standard_servo": ["VS Code", "Build", "Git"],
-      "gac_nxg": ["NXP", "Git", "TI"]
-        }
-
+      "image": "square_cat_240.h",
+      "left_button": "VS code",
+      "center_button": "Build",
+      "right_button": "Git",
+      "left_cmd": "echo \"VS code\"",
+      "center_cmd": "echo \"build\"",
+      "right_cmd": "echo \"git\""
+    },
+    {
+      "image": "oragen_sq_cat.h",
+      "left_button": "Eli",
+      "center_button": "Babies",
+      "right_button": "Herc",
+      "left_cmd": "echo \"VS code\"",
+      "center_cmd": "echo \"build\"",
+      "right_cmd": "echo \"git\""
+    }
+  ]
 }

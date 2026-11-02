@@ -17,7 +17,7 @@
 #define SERIAL_H
 
 /*********************************************************************
- * CONSTANTSS
+ * CONSTANTS
 *********************************************************************/
 
 /*********************************************************************
@@ -31,6 +31,19 @@ enum
     SERIAL_MSG_ID_IMAGE_2,
     SERIAL_MSG_ID_IMAGE_3,
     SERIAL_MSG_BTN_PRESS,
+    SERIAL_MSG_CFG_PAGE_0_LEFT,
+    SERIAL_MSG_CFG_PAGE_0_CENTER,
+    SERIAL_MSG_CFG_PAGE_0_RIGHT,
+    SERIAL_MSG_CFG_PAGE_1_LEFT,
+    SERIAL_MSG_CFG_PAGE_1_CENTER,
+    SERIAL_MSG_CFG_PAGE_1_RIGHT,
+    SERIAL_MSG_CFG_PAGE_2_LEFT,
+    SERIAL_MSG_CFG_PAGE_2_CENTER,
+    SERIAL_MSG_CFG_PAGE_2_RIGHT,
+    SERIAL_MSG_CFG_PAGE_3_LEFT,
+    SERIAL_MSG_CFG_PAGE_3_CENTER,
+    SERIAL_MSG_CFG_PAGE_3_RIGHT,
+    SERIAL_MSG_CFG_END,
     SERIAL_MSG_ID_NUM_MSGS
     };
 

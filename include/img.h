@@ -26,9 +26,9 @@
 #include <hardware/flash.h>
 
 /*********************************************************************
- * CONSTANTSS
+ * CONSTANTS
 *********************************************************************/
-#define WRITE_ENABLED ( false )     /* used for debugging           */
+#define WRITE_ENABLED ( true )     /* used for debugging           */
 #define IMAGE_SIZE_IN_SECTORS \
                         ( 29 )      /* number of sectors an image   */
                                     /* takes up                     */
@@ -38,6 +38,8 @@
 #define MAX_IMAGE_SIZE  ( IMAGE_ERASE_SIZE )
                                     /* max size is the same as the  */
                                     /* erase size                   */
+#define MAX_BUTTON_STRING_LEN \
+                        ( 15 )      /* max length of a button string*/
 
 /*********************************************************************
  * TYPES
@@ -52,32 +54,9 @@ enum
     IMAGE_NUM_IMAGES
     };
 
-typedef uint32_t image_nonvol_addr_t32;
-enum                                /* address of iamges in nonvol  */
-    {
-    IMAGE_NONVOL_ADDR_0 = ( PICO_FLASH_SIZE_BYTES - ( IMAGE_ERASE_SIZE * ( IMAGE_IDX_0 + 1 ) ) ),
-                                    /* nonvol address of image 0    */
-    IMAGE_NONVOL_ADDR_1 = ( PICO_FLASH_SIZE_BYTES - ( IMAGE_ERASE_SIZE * ( IMAGE_IDX_1 + 1 ) ) ),
-                                    /* nonvol address of image 1    */
-    IMAGE_NONVOL_ADDR_2 = ( PICO_FLASH_SIZE_BYTES - ( IMAGE_ERASE_SIZE * ( IMAGE_IDX_2 + 1 ) ) ),
-                                    /* nonvol address of image 2    */
-    IMAGE_NONVOL_ADDR_3 = ( PICO_FLASH_SIZE_BYTES - ( IMAGE_ERASE_SIZE * ( IMAGE_IDX_3 + 1 ) ) )
-                                    /* nonvol address of image 3    */
-    };
-
 /*********************************************************************
  * PROTOTYPES
 *********************************************************************/
-uint8_t * nonvol_get_image_ptr
-    (
-    images_index_t8     img_idx
-    );
 
-void nonvol_write_image
-    (
-    images_index_t8     img_idx,
-    uint8_t           * ptr,
-    uint32_t            size
-    );
 
 #endif /* IMG_H */

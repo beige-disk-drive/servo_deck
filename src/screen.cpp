@@ -11,13 +11,14 @@
 *********************************************************************/
 #include "Arduino.h"
 #include "img.h"
+#include "nonvol.h"
 #include "screen.h"
 #include <PNGdec.h>
 #include <TFT_eSPI.h>
 
 
 /*********************************************************************
- * CONSTANTSS
+ * CONSTANTS
 *********************************************************************/
 
 /*********************************************************************
@@ -168,9 +169,9 @@ tft.fillRect( X_ORIGIN, ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ), SCREEN_WIDTH, BOT
 /*--------------------------------------------------------------------
 Add button texts
 --------------------------------------------------------------------*/
-tft.drawString(       "VS Code", ( LINE_1_X_PAD ),                ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
-tft.drawRightString(  "Git",     ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
-tft.drawCentreString( "Build",   ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
+tft.drawString(       nonvol_get_label_ptr( img_idx, DSCRT_IDX_BTN_LEFT ),   ( LINE_1_X_PAD ),                ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
+tft.drawRightString(  nonvol_get_label_ptr( img_idx, DSCRT_IDX_BTN_RIGHT ),  ( SCREEN_WIDTH - LINE_1_X_PAD ), ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 8 ) ), 2 );
+tft.drawCentreString( nonvol_get_label_ptr( img_idx, DSCRT_IDX_BTN_CENTER ), ( SCREEN_WIDTH / 2 ),            ( ( SCREEN_HEIGHT - BOTTOM_BOX_HEIGHT ) + ( BOTTOM_BOX_HEIGHT / 2 ) ), 2 );
 
 }   /* screen_draw_screen() */
 
@@ -197,7 +198,7 @@ if( PAGE_DOWN == page_dir )
     ----------------------------------------------------------------*/
     if( actv_page == IMAGE_IDX_0 )
         {
-        actv_page = ( IMAGE_NUM_IMAGES - 1 );
+        actv_page = ( nonvol_get_num_pages() - 1 );
         }
     /*----------------------------------------------------------------
     Handle if this is not the lowest page
@@ -215,7 +216,7 @@ else if( PAGE_UP == page_dir )
     /*----------------------------------------------------------------
     Incrament the page and handle roll over
     ----------------------------------------------------------------*/
-    actv_page = ( ( actv_page + 1 ) % IMAGE_NUM_IMAGES );
+    actv_page = ( ( actv_page + 1 ) % nonvol_get_num_pages() );
     }
 
 /*--------------------------------------------------------------------
