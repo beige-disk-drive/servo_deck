@@ -170,29 +170,37 @@ def main():
     # read in config
     with open("config.json", "r") as file:
         config_data = json.load(file)
+        config_sent = False
 
-        # open serial port to embedded
-        with serial.Serial("COM5", "115200", timeout=1) as ser:
-            print("Serial Port Opened...")
+        # look for dropped connection
+        while True:
+            try:
+                # open serial port to embedded
+                with serial.Serial(config_data["comm_port"], "115200", timeout=1) as ser:
+                    print("Serial Port Opened...")
 
-            # send the config to the embedded
-            send_config(config_data, ser)
+                    # send the config to the embedded
+                    if not config_sent:
+                        send_config(config_data, ser)
+                        config_sent = True
 
-            # main loop
-            while True:
-                if ser.in_waiting > 0:
+                    # main loop
+                    while True:
+                        if ser.in_waiting > 0:
 
-                    # read in data
-                    raw_data = ser.readline()
+                            # read in data
+                            raw_data = ser.readline()
 
-                    # unpack header
-                    [hdr_id, hdr_size] = struct.unpack_from("II", raw_data, 0)
+                            # unpack header
+                            [hdr_id, hdr_size] = struct.unpack_from("II", raw_data, 0)
 
-                    # handle button press
-                    if hdr_id == SERIAL_MSG_BTN_PRESS:
-                        if hdr_size == 2:
-                            [screen, button] = struct.unpack_from("BB", raw_data, 8)
-                            handle_button_press(screen, button, config_data)
+                            # handle button press
+                            if hdr_id == SERIAL_MSG_BTN_PRESS:
+                                if hdr_size == 2:
+                                    [screen, button] = struct.unpack_from("BB", raw_data, 8)
+                                    handle_button_press(screen, button, config_data)
+            except:
+                pass
 
 
 if __name__ == main():

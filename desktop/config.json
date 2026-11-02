@@ -1,5 +1,6 @@
 {
   "num_pages": 2,
+  "comm_port" : "COM5",
   "pages": [
     {
       "image": "square_cat_240.h",
