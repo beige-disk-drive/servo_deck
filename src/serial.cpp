@@ -213,21 +213,12 @@ while( Serial.available() > 0 )
                 ----------------------------------------------------*/
                 if( data_buf_idx == pkt_hdr.size )
                     {
-                    //snprintf( str, sizeof( str ), "%d %s", pkt_hdr.id, data_buf );
-                    //screen_show_msg( str );
-
                     /*------------------------------------------------
                     Store off the string based on the button and
                     screen index. This leverages the message IDs
                     being in order.
                     ------------------------------------------------*/
                     strcpy( &screen_config.labels[ ( pkt_hdr.id - SERIAL_MSG_CFG_PAGE_0_LEFT ) / DSCRT_IDX_NUM_BUILT_IN_BTNS ][ ( pkt_hdr.id - SERIAL_MSG_CFG_PAGE_0_LEFT ) % DSCRT_IDX_NUM_BUILT_IN_BTNS ][ 0 ], (char *)data_buf );
-
-                    //if( pkt_hdr.id == SERIAL_MSG_CFG_PAGE_0_LEFT )
-                    //    {
-                    //    snprintf( str, sizeof( str ), "ram:%s pg:%d bn:%d", screen_config.labels[ 0 ][ 0 ], ( ( pkt_hdr.id - SERIAL_MSG_CFG_PAGE_0_LEFT ) / DSCRT_IDX_NUM_BUILT_IN_BTNS ), ( ( pkt_hdr.id - SERIAL_MSG_CFG_PAGE_0_LEFT ) % DSCRT_IDX_NUM_BUILT_IN_BTNS ) );
-                    //    screen_show_msg( str );
-                    //    }
 
                     /*------------------------------------------------
                     Reset control variables
