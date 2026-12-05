@@ -130,7 +130,6 @@ if ( rc == PNG_SUCCESS )
     tft.startWrite();
     rc = png.decode( NULL, 0 );
     tft.endWrite();
-    // png.close(); // not needed for memory->memory decode
     }
 
 }   /* screen_show_image() */

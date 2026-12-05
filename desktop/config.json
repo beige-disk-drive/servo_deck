@@ -3,22 +3,22 @@
   "comm_port" : "COM5",
   "pages": [
     {
-      "image": "square_cat_240.h",
-      "left_button": "VS code",
-      "center_button": "Build",
-      "right_button": "Git",
-      "left_cmd": "echo \"VS code\"",
-      "center_cmd": "echo \"build\"",
-      "right_cmd": "echo \"git\""
+      "image": "herc_picture.h",
+      "left_button": "Feed",
+      "center_button": "Hercules",
+      "right_button": "Pet",
+      "left_cmd": "echo \"Feed  Hercules\"",
+      "center_cmd": "echo \"Cat!\"",
+      "right_cmd": "echo \"Pet Hercules\""
     },
     {
-      "image": "oragen_sq_cat.h",
-      "left_button": "Eli",
-      "center_button": "Babies",
-      "right_button": "Herc",
-      "left_cmd": "echo \"VS code\"",
-      "center_cmd": "echo \"build\"",
-      "right_cmd": "echo \"git\""
+      "image": "eli_picture.h",
+      "left_button": "Feed",
+      "center_button": "Eli",
+      "right_button": "Pet",
+      "left_cmd": "echo \"Feed Eli\"",
+      "center_cmd": "echo \"Cat!\"",
+      "right_cmd": "echo \"Pet Eli\""
     }
   ]
 }

@@ -1,5 +1,4 @@
 #  servo_deck_companion_app.py
-#  Jake Weskamp
 #  Sero deck companion app
 
 import json
@@ -125,7 +124,7 @@ def send_image(ser, file_name, image_idx):
         num_lines = len(lines) + 1
 
         # calculate the number of total bytes
-        for line in lines:  # todo this is a very dumb way to do this, think of a smarter way
+        for line in lines:
             if "0x" not in line:
                 continue
             line_bytes = line.split(",")
