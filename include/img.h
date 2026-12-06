@@ -28,7 +28,6 @@
 /*********************************************************************
  * CONSTANTS
 *********************************************************************/
-#define WRITE_ENABLED ( true )      /* used for debugging           */
 #define IMAGE_SIZE_IN_SECTORS \
                         ( 29 )      /* number of sectors an image   */
                                     /* takes up                     */

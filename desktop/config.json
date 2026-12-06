@@ -1,6 +1,6 @@
 {
   "num_pages": 2,
-  "comm_port" : "COM5",
+  "comm_port" : "COM22",
   "pages": [
     {
       "image": "herc_picture.h",

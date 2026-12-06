@@ -73,6 +73,20 @@ To use this tool:
   # Build Environment
   The software is build to run on the attached pi pico using the arduino framework via the platform.io VS Code extention.  The screen software is built on the TFT library and the adafruit display drivers.
 
+  ## Required Tools
+  1. VS Code
+  2. PlatformIO extention
+  3. Git
+
+  ## Getting Started with Development
+  1. Install the PlatformIO IDE VS Code extention
+  2. Open the PlatformIO extention and click Open from the Quick Actions
+  3. From the PIO Home tab click Open Project again
+  4. Navigate to the servo_deck folder from git and open it
+  5. Allow any requied extentions to install
+  6. A restart may be required after this step
+  7. You should now be able to build/load code
+
   # Software Structure
 
   ## main.cpp

@@ -166,8 +166,14 @@ def send_image(ser, file_name, image_idx):
 
 
 def main():
+    # check input
+    if len(sys.argv) != 2:
+        print("ERROR: configuration json missing")
+        print("Usage: servo_deck_companion_app.py config.json")
+        exit(-1)
+
     # read in config
-    with open("config.json", "r") as file:
+    with open(sys.argv[1], "r") as file:
         config_data = json.load(file)
         config_sent = False
 

@@ -19,6 +19,8 @@
 /*********************************************************************
  * CONSTANTS
 *********************************************************************/
+#define WRITE_ENABLED ( true )       /* used for debugging           */
+
 typedef uint32_t nonvol_addr_t32;    /* address of iamges in nonvol  */
 enum
     {
