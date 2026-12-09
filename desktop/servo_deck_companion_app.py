@@ -2,6 +2,7 @@
 #  Sero deck companion app
 
 import json
+import pyautogui
 import struct
 import serial
 import sys
@@ -39,12 +40,19 @@ def handle_button_press(screen, button, config):
     """
     print("Screen:" + str(screen) + " button:" + str(button))
 
+    cmd = ""
     if button == 0:
-        os.system(config["pages"][screen]["left_cmd"])
+        cmd = config["pages"][screen]["left_cmd"]
     elif button == 1:
-        os.system(config["pages"][screen]["center_cmd"])
+        cmd = config["pages"][screen]["center_cmd"]
     elif button == 2:
-        os.system(config["pages"][screen]["right_cmd"])
+        cmd = config["pages"][screen]["right_cmd"]
+
+    if cmd.startswith("<") and cmd.endswith(">"):
+        cmd = cmd[1:-1]  # remove the <>
+        pyautogui.press(cmd)
+    else:
+        os.system(cmd)
 
 
 def send_str(ser, msg_id, str_data):
@@ -102,6 +110,9 @@ def send_config(config, ser):
         for page in config["pages"]:
             send_image(ser, page["image"], page_cnt)
             page_cnt += 1
+
+        # print complete
+        print("Config Load Complete")
 
 
 def send_image(ser, file_name, image_idx):

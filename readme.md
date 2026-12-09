@@ -7,7 +7,7 @@ The servo deck is a simple one screen three button "steam deck" like device. The
 3. Long press a button to change pages
 
 # Configuration
-The servo deck is configured using a json file that gets sent to the unit when the companion app is launched.
+The servo deck is configured using a json file that gets sent to the unit when the companion app is launched.  In order for the configuration to take effect the unit needs to be restarted.
 
 ## Number of pages
 `num_pages` is the number of screens to be cycled though. The maximum is 4.
@@ -28,6 +28,9 @@ ex: `"comm_port": "COM5"`
 
 ### Commands
 `left_cmd`, `center_cmd`, `right_cmd` is the windows command promt command run when the button is pressed.
+#### Command options
+1. Key press injection denoted as \<key\>
+2. Windows CMD command denoted without carrots
 
 ### Pages Example
 The following as an example with cat pictures
